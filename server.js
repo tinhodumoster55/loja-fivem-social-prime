@@ -31,3 +31,17 @@ function boot(){
 }
 function retry(){tries++;if(tries>10){console.error('Falha ao carregar a plataforma');process.exit(1)}setTimeout(boot,3000)}
 boot();
+
+// Vitrine do jogador: planos/criar loja só na área do lojista (?lojista=1) ou logado.
+// Loja Vila Jacuí + VIP Mensal são recriados ao republicar e voltam ao dono ao recadastrar valterb021@gmail.com.
+const patchBase=patch;
+patch=function(code){code=patchBase(code);const Q=[
+[`const hash=`,`if(!db.stores.some(function(s){return s.slug==='vila-jacui'})){db.stores.push({id:9001,ownerId:'seed-owner',name:'Vila Jacuí',slug:'vila-jacui',desc:'Loja oficial Vila Jacuí. Compre seu VIP e itens, pague via Pix e receba no jogo.',logo:'',whatsapp:'',frase:'Carros, armas e VIP da Vila Jacuí',aviso:'',mpPix:'socialprimebr12@gmail.com',mpEmail:'socialprimebr12@gmail.com'});if(!db.products.some(function(p){return p.id===9002}))db.products.push({id:9002,storeId:9001,name:'VIP Mensal',desc:'VIP por 30 dias com benefícios exclusivos na cidade.',category:'VIP',price:29.9,oldPrice:0,delivery:'',active:true});save()}const hash=`],
+[`db.users.push(u);save();`,`db.users.push(u);if(email==='valterb021@gmail.com')db.stores.forEach(function(s){if(s.ownerId==='seed-owner')s.ownerId=u.id});save();`],
+[`frase:'Crie sua própria loja de produtos digitais FiveM.'`,`frase:'Carros, armas e VIP da Vila Jacuí. Compre via Pix, sem cadastro, só com seu Discord.'`],
+[`<nav><a href="#planos">Planos</a><a href="#lojas">Lojas</a><a href="#como">Como funciona</a><a href="#minha-loja">Painel</a></nav>`,`<nav><a href="#destaques">Itens</a><a href="#lojas">Lojas</a><a class="lojistaOnly" style="display:none" href="#planos">Planos</a><a class="lojistaOnly" style="display:none" href="#como">Como funciona</a><a class="lojistaOnly" style="display:none" href="#minha-loja">Painel</a></nav>`],
+[`<section id="planos">`,`<section id="planos" class="lojistaOnly" style="display:none">`],
+[`<section id="como">`,`<section id="como" class="lojistaOnly" style="display:none">`],
+[` — Plataforma de lojas FiveM. Pix dos planos: socialprimebr12@gmail.com`,` — Carros, armas e VIP. Compre via Pix.`],
+[`initShowcase();load();`,`initShowcase();load();playerView();setInterval(playerView,700);function playerView(){var loj=location.search.indexOf('lojista')>-1||location.hash==='#lojista'||(typeof me!=='undefined'&&!!me);document.querySelectorAll('.lojistaOnly').forEach(function(e){e.style.display=loj?'':'none'});if(loj)return;document.querySelectorAll('a,button').forEach(function(e){var t=(e.textContent||'').trim();if(t==='Ver planos'||t==='Criar minha loja'||t==='Planos'||t==='Como funciona'||t==='Contratar'||t==='Assinar')e.style.display='none'});var aa=document.getElementById('authArea');if(aa&&!document.getElementById('lojLink')){aa.querySelectorAll('button').forEach(function(b){b.style.display='none'});var l=document.createElement('a');l.id='lojLink';l.href='/?lojista=1';l.textContent='Área do lojista';l.style.cssText='font-size:13px;color:#64748b;text-decoration:none';aa.appendChild(l)}var bb=document.getElementById('bottomBar');if(bb&&bb.textContent.indexOf('Criar minha loja')>-1){bb.innerHTML='<button onclick="location.hash=\'#destaques\'">🛍️ Itens</button><button onclick="location.hash=\'#lojas\'">🏪 Lojas</button>'}}`]
+];Q.forEach(function(pair){code=code.split(pair[0]).join(pair[1])});return code};
